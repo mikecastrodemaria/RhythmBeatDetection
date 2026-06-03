@@ -1,0 +1,13 @@
+# Core UI + numerics
+streamlit>=1.32
+numpy>=1.23
+
+# Reference analysis engine (official tutorial).
+# On some platforms the wheel name is "essentia"; the TensorFlow-enabled build
+# is "essentia-tensorflow". If neither installs cleanly, the librosa fallback
+# below is used automatically.
+essentia>=2.1b6.dev1034 ; platform_system != "Windows"
+
+# Pure-Python fallback engine (used when Essentia is unavailable).
+librosa>=0.10
+soundfile>=0.12

@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Claude Code / assistant local files (never commit)
+.claude/
+CLAUDE.md
+.claude.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Audio test material (keep the repo light — add your own locally)
+samples/*
+!samples/.gitkeep
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.m4a
+*.aiff

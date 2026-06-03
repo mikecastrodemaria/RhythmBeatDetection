@@ -59,3 +59,21 @@ def test_no_fade_out_on_hard_cut():
     body = (np.random.rand(int(sr * 5.0)) * 2 - 1) * 0.8
     report = analyze_fades(body.astype(np.float32), sr, min_fade_seconds=3.0)
     assert not report.has_fade_out
+
+
+def test_real_trailing_silence_is_detected():
+    sr = 44100
+    body = (np.random.rand(int(sr * 5.0)) * 2 - 1) * 0.8
+    silence = np.zeros(int(sr * 8.0))  # 8 s of true silence at the end
+    sig = np.concatenate([body, silence]).astype(np.float32)
+    report = analyze_fades(sig, sr)
+    assert report.trailing_silence_seconds > 5.0
+
+
+def test_quiet_track_not_flagged_as_silence():
+    # A quietly-mastered but continuous track must not read as one long silence
+    # (this is the bug that produced "trailing silence: 144 s").
+    sr = 44100
+    quiet = ((np.random.rand(int(sr * 10.0)) * 2 - 1) * 0.05).astype(np.float32)
+    report = analyze_fades(quiet, sr)
+    assert report.trailing_silence_seconds < 1.0

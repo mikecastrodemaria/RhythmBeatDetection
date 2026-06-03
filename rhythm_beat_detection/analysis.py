@@ -66,6 +66,7 @@ def analyze_file(
     path: str,
     engine: str = "auto",
     min_fade_seconds: float = 3.0,
+    max_trailing_silence: float = 5.0,
     bpm_digits: int = 3,
     separator: str = "_",
 ) -> AnalysisResult:
@@ -79,6 +80,8 @@ def analyze_file(
         ``"auto"`` (default), ``"essentia"`` or ``"librosa"``.
     min_fade_seconds:
         Minimum acceptable fade-out length. Defaults to the 3 s requested.
+    max_trailing_silence:
+        Trailing silence above this (seconds) raises a warning. Defaults to 5 s.
     bpm_digits:
         Zero-padding width for the BPM tag (3 -> ``090bpm``).
     separator:
@@ -94,6 +97,11 @@ def analyze_file(
     )
 
     warnings: list[str] = []
+    if not (40.0 <= result.bpm <= 250.0):
+        warnings.append(
+            f"Detected BPM ({result.bpm:.1f}) is outside the typical 40–250 range; "
+            "the estimate may be unreliable."
+        )
     if not fades.fade_out_ok:
         if not fades.has_fade_out:
             warnings.append("No fade-out detected at the end of the track.")
@@ -102,9 +110,10 @@ def analyze_file(
                 f"Fade-out is only {fades.fade_out_seconds:.1f}s "
                 f"(< {min_fade_seconds:.0f}s required)."
             )
-    if fades.trailing_silence_seconds > 5.0:
+    if fades.trailing_silence_seconds > max_trailing_silence:
         warnings.append(
-            f"{fades.trailing_silence_seconds:.1f}s of trailing silence at the end."
+            f"Trailing silence is {fades.trailing_silence_seconds:.1f}s "
+            f"(must not exceed {max_trailing_silence:.0f}s)."
         )
     if fades.leading_silence_seconds > 2.0:
         warnings.append(

@@ -98,7 +98,12 @@ def analyze_fades(
     sdb = _smooth(db, smooth_window)
     peak_db = float(np.percentile(db, 95))  # robust "loud" reference
     body_level = float(np.percentile(sdb, 90))  # sustained full-level reference
-    voiced = db > silence_db  # frames that carry actual sound
+    # Silence floor is relative to the track's own level: a frame is "silence"
+    # only if it is far below the loud parts. This avoids treating a quietly
+    # mastered (but musically present) track as one long silence — which is what
+    # produced bogus values like "trailing silence: 144 s".
+    silence_floor = min(silence_db, peak_db - 45.0)
+    voiced = db > silence_floor  # frames that carry actual sound
 
     # ---- edge silence ----------------------------------------------------- #
     voiced_idx = np.flatnonzero(voiced)
@@ -129,7 +134,7 @@ def analyze_fades(
             decreasing_ratio = (
                 float(np.mean(np.diff(region) <= 0.3)) if region.size > 1 else 0.0
             )
-            drops_to_silence = db[last_sound] <= silence_db + 15.0
+            drops_to_silence = db[last_sound] <= silence_floor + 15.0
             ends_near_track_end = (len(db) - 1 - last_sound) * hop_s <= 1.0
             if (
                 span_seconds >= 0.5

@@ -50,6 +50,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
                 path,
                 engine=args.engine,
                 min_fade_seconds=args.min_fade,
+                max_trailing_silence=args.max_trailing_silence,
                 bpm_digits=args.digits,
                 separator=args.separator,
             )
@@ -107,6 +108,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Analysis back-end (default: auto).",
     )
     a.add_argument("--min-fade", type=float, default=3.0, help="Min fade-out seconds.")
+    a.add_argument(
+        "--max-trailing-silence",
+        type=float,
+        default=5.0,
+        help="Warn if trailing silence exceeds this many seconds (default 5).",
+    )
     a.add_argument("--digits", type=int, default=3, help="BPM tag zero-padding width.")
     a.add_argument("--separator", default="_", help="Separator before the BPM tag.")
     a.add_argument("--rename", action="store_true", help="Apply the suggested rename.")

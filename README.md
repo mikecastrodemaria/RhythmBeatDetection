@@ -58,12 +58,23 @@ pip install -r requirements.txt
 ## Run the Streamlit app
 
 ```bash
-streamlit run app.py
+streamlit run app.py        # or ./start.sh  /  start.bat
 ```
 
-Then drop one or more audio files (`wav`, `flac`, `mp3`, `ogg`, `aiff`, `m4a`).
-For each file you get the metrics, the fade/silence verdict, warnings, and a
-button to download renamed copies as a ZIP.
+The app has **two modes**:
+
+* **📤 Upload (drag & drop)** — drop one or many files at once (true batch).
+  You get the metrics, fade/silence verdict and warnings per file, plus a button
+  to download renamed *copies* as a ZIP. Browser uploads are temporary copies,
+  so your original files are **not** modified in this mode.
+* **📁 Local folder (rename on disk)** — type a folder path on this machine.
+  Every audio file is analysed in batch, shown in a summary table, and can be
+  **renamed for real on disk** — either in place (`track.wav` → `track_128bpm.wav`)
+  or copied into a `renamed/` sub-folder. This is the effective rename.
+
+Sidebar controls: engine, **minimum fade-out** (default 3 s), **max trailing
+silence** (default 5 s — tracks above it are flagged), BPM tag width and
+separator.
 
 ---
 
@@ -83,7 +94,8 @@ python cli.py analyze "tracks/*.wav" --rename
 python cli.py analyze "tracks/*.wav" --rename --outdir renamed
 
 # Tweak the rules
-python cli.py analyze song.mp3 --min-fade 4 --digits 3 --separator _ --engine librosa
+python cli.py analyze song.mp3 --min-fade 4 --max-trailing-silence 5 \
+    --digits 3 --separator _ --engine librosa
 ```
 
 Example output:
